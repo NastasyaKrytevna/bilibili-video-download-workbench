@@ -19,7 +19,6 @@ Windows 双击 `工作台.cmd`，或运行 `python webdesk.py`。浏览器会打
 
 默认游客可用。要查询自己账号可用的画质，先运行 `python -m pip install -r requirements-login.txt`，然后在工作台点「扫码登录」，用自己的哔哩哔哩 App 确认。工作台不读取浏览器 Cookie。凭据明文保存在当前用户配置目录（Windows 为 `%LOCALAPPDATA%\bili-dl-agent\session.txt`），不是加密保险库，请保护操作系统账户。旧版源码目录里的 `.cookie.txt` 不自动迁移或读取；请重新扫码，发布时不要包含旧文件。「清除本机登录」只删除本机副本，不会撤销服务端会话。
 
-> 面向其他 AI agent 的操作手册见 [AGENT.md](AGENT.md)；可放进 skill 目录的入口见 [SKILL.md](SKILL.md)。
 
 ## 为什么不用 yt-dlp
 
@@ -41,8 +40,6 @@ ERROR: [BiliBili] 1xrnz6gEVD: Unable to download JSON metadata: HTTP Error 412: 
 | `bili_login.py` | 扫码登录助手，验证通过才写入用户配置目录 |
 | `bili-dl.cmd` | Windows 启动包装（等价于 `python bili_dl.py %*`） |
 | `README.md` | 本文件，人类可读说明 |
-| `AGENT.md` | 给接管 agent 的操作手册：流程、校验、坑与汇报格式 |
-| `SKILL.md` | 带 frontmatter 的 skill 入口，可整体拷进 agent 的 skills 目录 |
 | `requirements-login.txt` | 仅扫码登录需要的可选依赖 |
 | `.gitignore` | 排除登录态、临时文件与下载物 |
 
@@ -224,17 +221,6 @@ downloads/
 | 1 | 有部分视频失败（其余已完成，可重跑续传） |
 | 2 | 参数 / 环境错误（如找不到 ffmpeg） |
 | 130 | 用户 Ctrl+C 中断（`.part` 保留可续传） |
-
-## 给其他 Agent 使用
-
-直接把整个目录拷给另一个 agent，或者把 `SKILL.md` 放进其 skills 目录。核心要求（完整版见 `AGENT.md`）：
-
-1. 先 `--dry-run` 列出全部分P，把用户说的章节/课时/序号对应到真实 P 序号（例如“课时11”=P11；“9-5”=P73），不要凭 URL 里的 `p=` 猜。
-2. `--list-formats` 查真实清晰度档位；用户要 1080P 而源没有时如实说明，并给能拿到的最高档。
-3. 1080P 通常要登录：先看终端有没有 `已登录:`；没有才 `bili_login.py`（需要用户扫码）。**不要**去读浏览器 Cookie 数据库。
-4. 下载用 `-o downloads -q <画质> --parts <范围>`，大文件放后台跑并观察日志/文件增长。
-5. 完成后用 `ffprobe` 校验分辨率、编码、时长、大小，并确认没有残留 `.part` / `.m4s`。
-6. 汇报绝对路径、标题、P 号与分P名、清晰度、编码、时长、大小。
 
 ## 实测记录（本机 2026-10 ~ 2026-12）
 
